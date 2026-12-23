@@ -16,5 +16,9 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Détecter les secrets
+        run: |
+          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact -v
+
       - name: Construire l'image
         run: docker build -t devis-api:${{ github.sha }} .

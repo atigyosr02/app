@@ -18,7 +18,30 @@ jobs:
 
       - name: Détecter les secrets
         run: |
-          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact -v
+          mkdir -p reports
+          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact -v --report-format json --report-path /repo/reports/gitleaks.json
 
       - name: Construire l'image
+        id: image
         run: docker build -t devis-api:${{ github.sha }} .
+
+      - name: Rapport Trivy complet
+        run: docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/reports:/reports" aquasec/trivy:0.77.0 image --scanners vuln --format json --output /reports/trivy.json devis-api:${{ github.sha }}
+
+      - name: Bloquer les critiques corrigeables
+        run: docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.77.0 image --scanners vuln --severity CRITICAL --ignore-unfixed --exit-code 1 devis-api:${{ github.sha }}
+
+      - name: Générer le SBOM
+        if: always() && steps.image.outcome == 'success'
+        run: docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/reports:/reports" anchore/syft:v1.57.2 devis-api:${{ github.sha }} -o cyclonedx-json=/reports/sbom.cdx.json
+
+      - name: Analyser le SBOM
+        if: always() && steps.image.outcome == 'success'
+        run: docker run --rm -v "$PWD/reports:/reports" anchore/grype:v0.122.1 sbom:/reports/sbom.cdx.json -o json --file /reports/grype.json
+
+      - name: Sauvegarder les rapports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapports
+          path: reports/

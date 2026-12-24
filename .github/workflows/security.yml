@@ -38,7 +38,11 @@ jobs:
       - name: Analyser le SBOM
         if: always() && steps.image.outcome == 'success'
         run: docker run --rm -v "$PWD/reports:/reports" anchore/grype:v0.122.1 sbom:/reports/sbom.cdx.json -o json --file /reports/grype.json
-
+      
+      - name: Analyser le code (Semgrep)
+        run: docker run --rm -v "$PWD:/src" semgrep/semgrep:1.186.0 semgrep scan --config p/python --metrics=off --json --output /src/reports/semgrep.json /src/app
+      
+      
       - name: Sauvegarder les rapports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

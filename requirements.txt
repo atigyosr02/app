@@ -4,7 +4,7 @@ anyio==4.16.0
 click==8.5.1
 fastapi==0.168.4
 git-filter-repo==2.47.0
-h11==0.16.0
+h11==0.14.0
 idna==3.22
 opentelemetry-api==1.46.2
 pydantic==2.14.4

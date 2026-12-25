@@ -1,0 +1,7 @@
+[[allowlists]]
+description = "Allow Git SHA image tags in Kubernetes deployment"
+paths = ['''^k8s/deployment\.yaml$''']
+regexTarget = "line"
+regexes = [
+  '''^\s*image:\s*ghcr\.io/atigyosr02/devis-api:[0-9a-f]{40}\s*$'''
+]

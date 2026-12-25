@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: devis-api
-          image: ghcr.io/atigyosr02/devis-api:b8aa76da4d2b186d1f8c4b5be96dc8953c42f63b
+          image: ghcr.io/atigyosr02/devis-api:2ca119af14c58e8533d12d109e97dbe1febff844
           ports:
             - containerPort: 8000
           securityContext:

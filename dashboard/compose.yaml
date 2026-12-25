@@ -1,0 +1,12 @@
+services:
+  data:
+    image: nginx:1.28-alpine
+    volumes:
+      - ./data:/usr/share/nginx/html:ro
+
+  grafana:
+    image: grafana/grafana:13.4.1
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      GF_INSTALL_PLUGINS: yesoreyeram-infinity-datasource

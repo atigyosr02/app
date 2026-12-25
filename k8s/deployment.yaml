@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: devis-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: devis-api
+  template:
+    metadata:
+      labels:
+        app: devis-api
+    spec:
+      containers:
+        - name: devis-api
+          image: devis-api:1.0
+          ports:
+            - containerPort: 8000
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            allowPrivilegeEscalation: false

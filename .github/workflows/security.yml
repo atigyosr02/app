@@ -103,6 +103,8 @@ jobs:
     needs: build
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04-arm
+    outputs:
+      image: ${{ steps.sign.outputs.image }}
     permissions:
       packages: write
       id-token: write
@@ -124,11 +126,12 @@ jobs:
           docker tag devis-api:${{ github.sha }} "$IMAGE"
           docker push "$IMAGE"
 
-      - name: Signer et vérifier
+      - name: Signer l'image
+        id: sign
         run: |
           DIGEST=$(docker inspect --format='{{index .RepoDigests 0}}' "$IMAGE")
           cosign sign --yes "$DIGEST"
-          cosign verify "$DIGEST" --certificate-oidc-issuer https://token.actions.githubusercontent.com --certificate-identity "https://github.com/${{ github.workflow_ref }}"
+          echo "image=$DIGEST" >> "$GITHUB_OUTPUT"
 
   notify:
     needs: build
@@ -148,12 +151,21 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: write
+      packages: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Installer Cosign
+        uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+
+      - name: Vérifier la signature avant déploiement
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          cosign verify "${{ needs.publish.outputs.image }}" --certificate-oidc-issuer https://token.actions.githubusercontent.com --certificate-identity "https://github.com/${{ github.workflow_ref }}"
+
       - name: Mettre à jour l'image
         run: |
-          sed -i "s|image: .*|image: ghcr.io/atigyosr02/devis-api:${{ github.sha }}|" k8s/deployment.yaml
+          sed -i "s|image: .*|image: ${{ needs.publish.outputs.image }}|" k8s/deployment.yaml
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -am "chore(k8s): déployer ${{ github.sha }}"

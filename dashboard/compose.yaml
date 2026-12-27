@@ -1,12 +1,30 @@
+
 services:
+
+  collector:
+    build:
+      context: ..
+      dockerfile: dashboard/Dockerfile
+    container_name: devsecops-collector
+    environment:
+      GH_TOKEN: ${GH_TOKEN}
+      GH_REPO: atigyosr02/app
+    volumes:
+      - ./data:/app/dashboard/data
+    restart: unless-stopped
+
   data:
     image: nginx:1.28-alpine
+    container_name: devsecops-data
     volumes:
       - ./data:/usr/share/nginx/html:ro
+    restart: unless-stopped
 
   grafana:
     image: grafana/grafana:13.4.1
+    container_name: devsecops-grafana
     ports:
       - "127.0.0.1:3000:3000"
     environment:
       GF_INSTALL_PLUGINS: yesoreyeram-infinity-datasource
+    restart: unless-stopped

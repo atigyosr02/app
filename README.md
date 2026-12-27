@@ -57,8 +57,8 @@ docker compose up --build
 
 L’application est accessible à l’adresse :
 
-- http://localhost:8000
-- Vérification de santé : http://localhost:8000/health
+- [http://localhost:8000](http://localhost:8000)
+- Vérification de santé : [http://localhost:8000/health](http://localhost:8000/health)
 
 ### 2.2 Déployer sur Kubernetes avec kind
 
@@ -86,7 +86,7 @@ Accéder à l’application :
 kubectl port-forward service/devis-api 8000:8000
 ```
 
-L’application est ensuite accessible sur http://localhost:8000.
+L’application est ensuite accessible sur [http://localhost:8000](http://localhost:8000).
 
 ### 2.3 Configurer Argo CD
 
@@ -114,27 +114,49 @@ helm install falco falcosecurity/falco \
 
 ### 2.5 Lancer le tableau de bord Grafana
 
-Se connecter à GitHub CLI :
+La collecte des résultats du pipeline est automatisée grâce à un conteneur Docker dédié appelé **Collector**. Il exécute le script Python toutes les 30 secondes afin de récupérer les résultats des workflows GitHub Actions et de mettre à jour les fichiers CSV.
 
-```bash
-gh auth login
+Le tableau de bord repose sur trois services :
+
+- **Collector :** exécute automatiquement le script de collecte toutes les 30 secondes.
+- **Nginx :** expose les fichiers CSV générés par le Collector.
+- **Grafana :** récupère les données et affiche les résultats dans le tableau de bord.
+
+Configurer les variables d'environnement nécessaires dans le fichier `.env` :
+
+```env
+GH_TOKEN=VOTRE_GITHUB_TOKEN
+
 ```
 
-Collecter les résultats du pipeline :
+Construire et démarrer les services :
 
 ```bash
-python dashboard/collect.py
+docker compose -f dashboard/compose.yaml up -d --build
 ```
 
-Démarrer Grafana :
+Vérifier l'état des conteneurs :
 
 ```bash
-docker compose -f dashboard/compose.yaml up -d
+docker compose -f dashboard/compose.yaml ps
 ```
+
+Consulter les logs du Collector :
+
+```bash
+docker compose -f dashboard/compose.yaml logs -f collector
+```
+
+Les fichiers générés sont :
+
+- `dashboard/data/vulns.csv` : résultats des vulnérabilités détectées par Trivy.
+- `dashboard/data/controls.csv` : résultats des contrôles de sécurité.
+
+Les fichiers CSV sont partagés entre les services Docker grâce à un volume commun.
 
 Le tableau de bord est accessible sur :
 
-http://localhost:3000
+[http://localhost:3000](http://localhost:3000)
 
 ### 2.6 Exécution du pipeline CI/CD
 
@@ -150,7 +172,9 @@ En cas d’échec d’un contrôle de sécurité, une issue GitHub est créée a
 
 ## 3. Schéma du pipeline
 
+
 ![Architecture du pipeline CI/CD sécurisé DevSecOps](docs/pipeline-devsecops.png)
+
 
 *Le schéma présente les différentes étapes du pipeline, depuis le déclenchement GitHub jusqu’au déploiement Kubernetes et à la surveillance de l’application.*
 
@@ -163,6 +187,7 @@ Cette vidéo présente le fonctionnement global du projet, depuis le déclenchem
 Elle montre notamment :
 
 - L'exécution du pipeline GitHub Actions.
+- Un échec du pipeline sur une vulnérabilité critique corrigeable, puis sa correction.
 - Les contrôles de sécurité avec Gitleaks, Trivy, Syft, Grype et Semgrep.
 - La génération et la conservation des rapports de sécurité.
 - La publication de l'image Docker sur GHCR et sa signature avec Cosign.
@@ -170,38 +195,38 @@ Elle montre notamment :
 - La détection des comportements suspects avec Falco.
 - La visualisation des résultats avec Grafana.
 
-**Lien vers la démonstration :** [Voir la vidéo du projet](LIEN_VERS_LA_VIDEO)
+[▶ Voir la démonstration du pipeline DevSecOps](https://drive.google.com/file/d/1ijHittuLxAFsPlJk3pbvspXhBzNQHjJH/view?usp=sharing)
 
 ---
 
 ## 5. Outils choisis
 
-| Outil | Rôle | Pourquoi ce choix ? |
-|---|---|---|
-| Docker (multistage, `slim`) | Conteneurisation | Image légère, version fixée et utilisateur non root |
-| GitHub Actions | CI/CD | Demandé par le test et intégré au dépôt |
-| Gitleaks | Détection des secrets | Analyse également l'historique Git |
-| Trivy | Analyse des vulnérabilités de l'image | Permet de bloquer selon la gravité et la disponibilité d'un correctif |
-| Syft | Génération du SBOM | Produit un inventaire des composants au format CycloneDX |
-| Grype | Analyse du SBOM | Identifie les vulnérabilités présentes dans les composants |
-| Semgrep | Analyse du code source | Repère des pratiques de programmation potentiellement risquées |
-| Cosign et GHCR | Signature et registre | Permettent de publier et signer les images Docker |
-| kind | Kubernetes local | Permet de tester un cluster Kubernetes localement |
-| Argo CD | Déploiement GitOps | Synchronise le cluster avec les fichiers présents dans Git |
-| Falco | Sécurité à l'exécution | Détecte les comportements suspects dans le cluster |
-| Grafana | Tableau de bord | Visualise l'évolution des résultats Trivy d'un build à l'autre |
+| Outil                       | Rôle                                  | Pourquoi ce choix ?                                                   |
+| --------------------------- | ------------------------------------- | --------------------------------------------------------------------- |
+| Docker (multistage, `slim`) | Conteneurisation                      | Image légère, version fixée et utilisateur non root                   |
+| GitHub Actions              | CI/CD                                 | Demandé par le test et intégré au dépôt                               |
+| Gitleaks                    | Détection des secrets                 | Analyse également l'historique Git                                    |
+| Trivy                       | Analyse des vulnérabilités de l'image | Permet de bloquer selon la gravité et la disponibilité d'un correctif |
+| Syft                        | Génération du SBOM                    | Produit un inventaire des composants au format CycloneDX              |
+| Grype                       | Analyse du SBOM                       | Identifie les vulnérabilités présentes dans les composants            |
+| Semgrep                     | Analyse du code source                | Repère des pratiques de programmation potentiellement risquées        |
+| Cosign et GHCR              | Signature et registre                 | Permettent de publier et signer les images Docker                     |
+| kind                        | Kubernetes local                      | Permet de tester un cluster Kubernetes localement                     |
+| Argo CD                     | Déploiement GitOps                    | Synchronise le cluster avec les fichiers présents dans Git            |
+| Falco                       | Sécurité à l'exécution                | Détecte les comportements suspects dans le cluster                    |
+| Grafana                     | Tableau de bord                       | Visualise l'évolution des résultats Trivy d'un build à l'autre        |
 
 ---
 
 ## 6. Règles de sécurité
 
-| Outil | Règle appliquée | Justification |
-|---|---|---|
-| Gitleaks | Le pipeline échoue si un secret est détecté | Un secret exposé dans Git peut permettre un accès non autorisé |
-| Trivy | Le pipeline bloque les vulnérabilités critiques avec correctif disponible | Une version corrigée existe et permet de réduire le risque |
-| Syft | Génération du SBOM à chaque build | Permet de connaître les composants et leurs versions |
-| Grype | Analyse informative du SBOM | Fournit une deuxième analyse des vulnérabilités |
-| Semgrep | Analyse informative du code source | Les résultats nécessitent une validation humaine |
+| Outil    | Règle appliquée                                                           | Justification                                                  |
+| -------- | ------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Gitleaks | Le pipeline échoue si un secret est détecté                               | Un secret exposé dans Git peut permettre un accès non autorisé |
+| Trivy    | Le pipeline bloque les vulnérabilités critiques avec correctif disponible | Une version corrigée existe et permet de réduire le risque     |
+| Syft     | Génération du SBOM à chaque build                                         | Permet de connaître les composants et leurs versions           |
+| Grype    | Analyse informative du SBOM                                               | Fournit une deuxième analyse des vulnérabilités                |
+| Semgrep  | Analyse informative du code source                                        | Les résultats nécessitent une validation humaine               |
 
 Les permissions du workflow sont limitées au strict nécessaire. Les permissions par défaut sont en lecture seule et les permissions d’écriture sont accordées uniquement aux jobs qui en ont besoin.
 
@@ -215,13 +240,13 @@ Pour les vulnérabilités critiques sans correctif disponible, une approche bas�
 
 Les contrôles techniques mis en place peuvent contribuer à plusieurs exigences de sécurité des référentiels ISO 27001 et DORA.
 
-| Contrôle | Référence ISO 27001 | Référence DORA | Preuve générée |
-|---|---|---|---|
-| Détection des secrets avec Gitleaks | A.5.17 – Informations d’authentification | Article 9 | `gitleaks.json` |
-| Analyse des vulnérabilités avec Trivy | A.8.8 – Gestion des vulnérabilités techniques | Article 9 | `trivy.json` |
-| Inventaire des composants avec Syft | A.5.9 – Inventaire des informations et actifs | Article 8 | `sbom.cdx.json` |
-| Analyse du SBOM avec Grype | A.8.8 – Gestion des vulnérabilités techniques | Article 9 | `grype.json` |
-| Analyse du code avec Semgrep | A.8.28 – Codage sécurisé | Article 25 | `semgrep.json` |
+| Contrôle                              | Référence ISO 27001                           | Référence DORA | Preuve générée  |
+| ------------------------------------- | --------------------------------------------- | -------------- | --------------- |
+| Détection des secrets avec Gitleaks   | A.5.17 – Informations d’authentification      | Article 9      | `gitleaks.json` |
+| Analyse des vulnérabilités avec Trivy | A.8.8 – Gestion des vulnérabilités techniques | Article 9      | `trivy.json`    |
+| Inventaire des composants avec Syft   | A.5.9 – Inventaire des informations et actifs | Article 8      | `sbom.cdx.json` |
+| Analyse du SBOM avec Grype            | A.8.8 – Gestion des vulnérabilités techniques | Article 9      | `grype.json`    |
+| Analyse du code avec Semgrep          | A.8.28 – Codage sécurisé                      | Article 25     | `semgrep.json`  |
 
 **Références officielles :**
 
@@ -276,6 +301,14 @@ Les runners GitHub Actions sont temporaires. Les fichiers générés ne sont don
 
 J'ai utilisé les artefacts GitHub Actions pour conserver les rapports pendant 90 jours.
 
+### 4. Automatisation de la collecte des résultats pour Grafana
+
+Au début, la collecte des résultats du pipeline nécessitait l'exécution manuelle du script Python `dashboard/collect.py`.
+
+Pour automatiser cette tâche, j'ai remplacé cette exécution manuelle par un conteneur Docker dédié, appelé Collector. Ce conteneur exécute automatiquement le script toutes les 30 secondes afin de récupérer les résultats des workflows GitHub Actions et de mettre à jour les fichiers CSV.
+
+J'ai également utilisé un volume partagé entre les conteneurs Collector et Nginx pour rendre les fichiers CSV accessibles à Grafana.
+
 ---
 
 ## 10. Mon apprentissage
@@ -296,7 +329,6 @@ J'ai utilisé les artefacts GitHub Actions pour conserver les rapports pendant 9
 
 ### Ce que je souhaite approfondir
 
-- La gestion des vulnérabilités et la gestion des exceptions.
 - La partie SOC : collecte et analyse des événements de sécurité, surveillance de Kubernetes et détection des comportements suspects.
 - La sécurité Kubernetes, notamment RBAC et Network Policies.
 
@@ -307,14 +339,12 @@ J'ai utilisé les artefacts GitHub Actions pour conserver les rapports pendant 9
 Plusieurs améliorations peuvent être envisagées pour renforcer davantage la sécurité du projet :
 
 - **Archivage des rapports :** conserver les rapports de sécurité dans un stockage externe à GitHub.
-- **Sécurisation de la chaîne CI/CD :** utiliser les empreintes (digests) des images des outils pour garantir leur intégrité.
-- **Vérification des signatures :** vérifier automatiquement la signature Cosign des images avant leur déploiement.
 - **Renforcement Kubernetes :** ajouter des politiques Kyverno, par exemple pour empêcher l'exécution de conteneurs en tant que root.
-- **Gestion des exceptions :** mettre en place un fichier de suivi des exceptions avec un responsable et une date d'expiration.
+- **Tests DAST :** intégrer un outil comme OWASP ZAP pour tester dynamiquement l'application en cours d'exécution, détecter les vulnérabilités exploitables au niveau HTTP et compléter les analyses SAST et des dépendances.
 
 ---
 
-## 12. Utilisation de l'IA
+## 12. Utilisation de l’IA
 
 J'ai utilisé l'IA comme un outil d'assistance tout au long du projet pour :
 

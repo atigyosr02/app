@@ -328,7 +328,7 @@ J'ai également utilisé un volume partagé entre les conteneurs Collector et Ng
 
 ### Ce que je souhaite approfondir
 
-- La partie SOC : collecte et analyse des événements de sécurité, surveillance de Kubernetes et détection des comportements suspects.
+- Collecte et analyse des événements de sécurité, surveillance de Kubernetes et détection des comportements suspects.
 - La sécurité Kubernetes, notamment RBAC et Network Policies.
 
 ---

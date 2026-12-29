@@ -192,7 +192,6 @@ Elle montre notamment :
 - La génération et la conservation des rapports de sécurité.
 - La publication de l'image Docker sur GHCR et sa signature avec Cosign.
 - Le déploiement sur Kubernetes avec Argo CD.
-- La détection des comportements suspects avec Falco.
 - La visualisation des résultats avec Grafana.
 
 [▶ Voir la démonstration du pipeline DevSecOps](https://drive.google.com/file/d/1ijHittuLxAFsPlJk3pbvspXhBzNQHjJH/view?usp=sharing)

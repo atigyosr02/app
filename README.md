@@ -192,6 +192,7 @@ Elle montre notamment :
 - La génération et la conservation des rapports de sécurité.
 - La publication de l'image Docker sur GHCR et sa signature avec Cosign.
 - Le déploiement sur Kubernetes avec Argo CD.
+- La détection des comportements suspects avec Falco.
 - La visualisation des résultats avec Grafana.
 
 [▶ Voir la démonstration du pipeline DevSecOps](https://drive.google.com/file/d/1ijHittuLxAFsPlJk3pbvspXhBzNQHjJH/view?usp=sharing)
@@ -237,15 +238,16 @@ Pour les vulnérabilités critiques sans correctif disponible, une approche bas�
 
 ## 7. Correspondance ISO 27001 / DORA
 
-Les contrôles techniques mis en place peuvent contribuer à plusieurs exigences de sécurité des référentiels ISO 27001 et DORA.
 
-| Contrôle                              | Référence ISO 27001                           | Référence DORA | Preuve générée  |
-| ------------------------------------- | --------------------------------------------- | -------------- | --------------- |
-| Détection des secrets avec Gitleaks   | A.5.17 – Informations d’authentification      | Article 9      | `gitleaks.json` |
-| Analyse des vulnérabilités avec Trivy | A.8.8 – Gestion des vulnérabilités techniques | Article 9      | `trivy.json`    |
-| Inventaire des composants avec Syft   | A.5.9 – Inventaire des informations et actifs | Article 8      | `sbom.cdx.json` |
-| Analyse du SBOM avec Grype            | A.8.8 – Gestion des vulnérabilités techniques | Article 9      | `grype.json`    |
-| Analyse du code avec Semgrep          | A.8.28 – Codage sécurisé                      | Article 25     | `semgrep.json`  |
+| Contrôle | ISO 27001 (annexe A) | DORA | Preuve |
+|---|---|---|---|
+| Détection des secrets (Gitleaks) | A.5.17 – Informations d’authentification | [Article 9](https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32022R2554#art_9) : protection et prévention | `gitleaks.json` |
+| Analyse des vulnérabilités de l’image (Trivy) | A.8.8 – Gestion des vulnérabilités techniques | [Article 25](https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32022R2554#art_25) : tests des outils et systèmes de TIC | `trivy.json` |
+| Inventaire des composants (Syft) | A.5.9 – Inventaire des informations et autres actifs associés | [Article 8](https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32022R2554#art_8) : identification | `sbom.cdx.json` |
+| Analyse du SBOM (Grype) | A.8.8 – Gestion des vulnérabilités techniques | [Article 25](https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32022R2554#art_25) : tests des outils et systèmes de TIC | `grype.json` |
+| Analyse du code (Semgrep) | A.8.28 – Codage sécurisé | [Article 25](https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32022R2554#art_25) : tests des outils et systèmes de TIC | `semgrep.json` |
+
+
 
 **Références officielles :**
 
@@ -328,7 +330,7 @@ J'ai également utilisé un volume partagé entre les conteneurs Collector et Ng
 
 ### Ce que je souhaite approfondir
 
-- Collecte et analyse des événements de sécurité, surveillance de Kubernetes et détection des comportements suspects.
+- La partie SOC : collecte et analyse des événements de sécurité, surveillance de Kubernetes et détection des comportements suspects.
 - La sécurité Kubernetes, notamment RBAC et Network Policies.
 
 ---

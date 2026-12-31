@@ -249,12 +249,7 @@ Pour les vulnérabilités critiques sans correctif disponible, une approche bas�
 
 
 
-**Références officielles :**
 
-- [ISO/IEC 27001 – Sécurité de l'information](https://www.iso.org/standard/27001)
-- [Règlement DORA (UE 2022/2554)](https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32022R2554)
-
-*Cette correspondance est indicative. La mise en place de ces contrôles ne constitue pas, à elle seule, une preuve de conformité aux référentiels.*
 
 ---
 

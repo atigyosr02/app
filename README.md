@@ -241,12 +241,11 @@ Pour les vulnérabilités critiques sans correctif disponible, une approche bas�
 
 | Contrôle | ISO 27001 (annexe A) | DORA | Preuve |
 |---|---|---|---|
-| Détection des secrets (Gitleaks) | A.5.17 – Informations d’authentification | [Article 9](https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32022R2554#art_9) : protection et prévention | `gitleaks.json` |
-| Analyse des vulnérabilités de l’image (Trivy) | A.8.8 – Gestion des vulnérabilités techniques | [Article 25](https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32022R2554#art_25) : tests des outils et systèmes de TIC | `trivy.json` |
-| Inventaire des composants (Syft) | A.5.9 – Inventaire des informations et autres actifs associés | [Article 8](https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32022R2554#art_8) : identification | `sbom.cdx.json` |
-| Analyse du SBOM (Grype) | A.8.8 – Gestion des vulnérabilités techniques | [Article 25](https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32022R2554#art_25) : tests des outils et systèmes de TIC | `grype.json` |
-| Analyse du code (Semgrep) | A.8.28 – Codage sécurisé | [Article 25](https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32022R2554#art_25) : tests des outils et systèmes de TIC | `semgrep.json` |
-
+| Détection des secrets (Gitleaks) | A.5.17 – Informations d’authentification | [Article 9](https://www.digital-operational-resilience-act.com/Article_9.html) : protection et prévention | `gitleaks.json` |
+| Analyse des vulnérabilités de l’image (Trivy) | A.8.8 – Gestion des vulnérabilités techniques | [Article 25](https://www.digital-operational-resilience-act.com/Article_25.html) : tests des outils et systèmes de TIC | `trivy.json` |
+| Inventaire des composants (Syft) | A.5.9 – Inventaire des informations et autres actifs associés | [Article 8](https://www.digital-operational-resilience-act.com/Article_8.html) : identification | `sbom.cdx.json` |
+| Analyse du SBOM (Grype) | A.8.8 – Gestion des vulnérabilités techniques | [Article 25](https://www.digital-operational-resilience-act.com/Article_25.html) : tests des outils et systèmes de TIC | `grype.json` |
+| Analyse du code (Semgrep) | A.8.28 – Codage sécurisé | [Article 25](https://www.digital-operational-resilience-act.com/Article_25.html) : tests des outils et systèmes de TIC | `semgrep.json` |
 
 
 
